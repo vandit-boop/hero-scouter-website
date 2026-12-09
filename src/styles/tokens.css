@@ -1,0 +1,557 @@
+/* =========================================================================
+   Hero Scouter design tokens · light theme
+   Three tiers:  1 primitive  →  2 semantic  →  3 component
+   Rule: component tokens reference semantic tokens only;
+         semantic tokens reference primitives only.
+   Source and maths: 02-foundations.md
+   ========================================================================= */
+
+/* Fonts: loaded by next/font in src/app/layout.tsx (see src/styles/site.css). */
+
+:root {
+  /* ---------------------------------------------------------------------
+     1 · PRIMITIVES
+     --------------------------------------------------------------------- */
+
+  /* colour · neutral (● = template colour, kept exact) */
+  --p-neutral-0: #ffffff;    /* ● */
+  --p-neutral-50: #f8f8f8;
+  --p-neutral-100: #f2f2f2;  /* ● */
+  --p-neutral-200: #ececec;  /* ● */
+  --p-neutral-300: #c7c7c7;  /* ● */
+  --p-neutral-400: #a0a0a0;
+  --p-neutral-500: #737373;
+  --p-neutral-600: #585858;  /* ● */
+  --p-neutral-700: #424242;
+  --p-neutral-800: #2f2f2f;  /* ● */
+  --p-neutral-900: #131313;  /* ● */
+  --p-neutral-950: #070707;
+  --p-neutral-1000: #000000; /* ● */
+
+  /* colour · lime (brand accent, H 122.7) */
+  --p-lime-50: #f8ffec;
+  --p-lime-100: #f0ffd3;
+  --p-lime-200: #e4ffa7;
+  --p-lime-300: #d6fd70;     /* ● */
+  --p-lime-400: #c5e86b;
+  --p-lime-500: #aecc63;
+  --p-lime-600: #8ca357;
+  --p-lime-700: #6c7c4a;
+  --p-lime-800: #505a3a;
+  --p-lime-900: #363f20;
+  --p-lime-950: #1f2808;
+
+  /* colour · status */
+  --p-red-50: #fff2f0;
+  --p-red-100: #ffe2de;
+  --p-red-500: #ff3336;      /* ● */
+  --p-red-600: #d7282b;
+  --p-red-700: #b01e21;
+  --p-green-50: #e6ffe5;
+  --p-green-100: #c2ffc0;
+  --p-green-500: #1db82b;    /* ● */
+  --p-green-700: #11781a;
+  --p-blue-50: #edf9fe;
+  --p-blue-100: #d6f2ff;
+  --p-blue-400: #38c6f6;     /* ● */
+  --p-blue-700: #276f89;
+  --p-yellow-100: #fffd71;
+  --p-yellow-300: #f1ee46;   /* ● */
+  --p-yellow-800: #5b5b36;
+  --p-indigo-500: #4d65ff;   /* ● focus */
+  --p-ink-alpha-25: #12283540; /* ● translucent button on photos */
+
+  /* alpha */
+  --p-white-a12: rgb(255 255 255 / 0.12);
+  --p-black-a24: rgb(0 0 0 / 0.24);
+  --p-black-a50: rgb(0 0 0 / 0.5);
+
+  /* space · n × 4px */
+  --p-space-0: 0;
+  --p-space-0_5: 0.125rem; /*  2 */
+  --p-mini-1: 0.3125rem;   /*  5  illustration unit: the template draws its mini cards on 5px, not 4px */
+  --p-mini-2: 0.625rem;    /* 10 */
+  --p-mini-3: 0.9375rem;   /* 15 */
+  --p-mini-4: 1.25rem;     /* 20 */
+  --p-mini-6: 1.875rem;    /* 30 */
+  --p-space-1: 0.25rem;    /*  4 */
+  --p-space-2: 0.5rem;     /*  8 */
+  --p-space-3: 0.75rem;    /* 12 */
+  --p-space-4: 1rem;       /* 16 */
+  --p-space-5: 1.25rem;    /* 20 */
+  --p-space-6: 1.5rem;     /* 24 */
+  --p-space-7: 1.75rem;    /* 28 */
+  --p-space-8: 2rem;       /* 32 */
+  --p-space-10: 2.5rem;    /* 40 */
+  --p-space-11: 2.75rem;   /* 44 */
+  --p-space-12: 3rem;      /* 48 */
+  --p-space-13: 3.25rem;   /* 52 */
+  --p-space-14: 3.5rem;    /* 56 */
+  --p-space-16: 4rem;      /* 64 */
+  --p-space-20: 5rem;      /* 80 */
+  --p-space-24: 6rem;      /* 96 */
+  --p-space-32: 8rem;      /* 128 */
+
+  /* type */
+  --p-font-sans: "Plus Jakarta Sans", sans-serif;
+  --p-font-mono: Geistmono, Arial, sans-serif;
+  --p-weight-400: 400;
+  --p-weight-500: 500;
+  --p-weight-600: 600;
+  --p-size-6: 0.375rem;    /* illustration text only: decorative, never real content */
+  --p-size-8: 0.5rem;
+  --p-size-10: 0.625rem;
+  --p-size-12: 0.75rem;
+  --p-size-32: 2rem;
+  --p-size-14: 0.875rem;
+  --p-size-16: 1rem;
+  --p-size-18: 1.125rem;
+  --p-size-20: 1.25rem;
+  /* fluid: clamp(min, (min − s·480) + s·100vw, max), s = (max − min) / 512 */
+  --p-size-20-24: clamp(1.25rem, 1.0156rem + 0.7813vw, 1.5rem);
+  --p-size-24-32: clamp(1.5rem, 1.0313rem + 1.5625vw, 2rem);
+  --p-size-28-36: clamp(1.75rem, 1.2813rem + 1.5625vw, 2.25rem);
+  --p-size-28-40: clamp(1.75rem, 1.0469rem + 2.3438vw, 2.5rem);
+  --p-size-32-48: clamp(2rem, 1.0625rem + 3.125vw, 3rem);
+  --p-size-44-60: clamp(2.75rem, 1.8125rem + 3.125vw, 3.75rem);
+  --p-size-40-72: clamp(2.5rem, 0.625rem + 6.25vw, 4.5rem);
+  --p-leading-18: 1.125rem;
+  --p-leading-20: 1.25rem;
+  --p-leading-24: 1.5rem;
+  --p-leading-32: 2rem;
+  --p-leading-tight: 1.2;
+  --p-leading-snug: 1.33;
+  --p-tracking-0: 0;
+  --p-tracking-n2: -0.02em;
+  --p-tracking-n4: -0.04em;
+  --p-tracking-n6: -0.06em;
+  --p-tracking-p12: 0.12em;
+
+  /* radius */
+  --p-radius-0: 0;
+  --p-radius-2: 0.125rem;
+  --p-radius-4: 0.25rem;
+  --p-radius-8: 0.5rem;
+  --p-radius-12: 0.75rem;
+  --p-radius-16: 1rem;
+  --p-radius-24: 1.5rem;
+  --p-radius-full: 9999px;
+
+  /* border width */
+  --p-border-1: 1px;
+  --p-border-2: 2px;
+  --p-border-4: 4px;
+
+  /* shadow layers (the template's one shadow, decomposed) */
+  --p-shadow-a: 0 6px 13px rgb(0 0 0 / 0.09);
+  --p-shadow-b: 0 24px 24px rgb(0 0 0 / 0.08);
+  --p-shadow-c: 0 53px 32px rgb(0 0 0 / 0.05);
+  --p-blur-20: 20px;
+  --p-blur-40: 40px;
+
+  /* opacity */
+  --p-opacity-0: 0;
+  --p-opacity-50: 0.5;
+  --p-opacity-80: 0.8;
+  --p-opacity-100: 1;
+
+  /* motion */
+  --p-duration-200: 200ms;
+  --p-duration-300: 300ms;
+  --p-duration-500: 500ms;
+  --p-duration-700: 700ms;
+  --p-duration-100: 100ms;
+  --p-duration-1000: 1000ms;
+  --p-duration-1500: 1500ms;
+  --p-duration-2000: 2000ms;
+  --p-duration-20s: 20s;
+  --p-duration-60s: 60s;
+  --p-ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --p-ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --p-ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --p-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --p-ease-in-quad: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+  --p-ease-linear: linear;
+  --p-ease-back-out: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --p-scale-press: 0.95;
+  --p-scale-75: 0.75;
+  --p-scale-90: 0.9;
+  --p-angle-6: 6deg;
+  --p-angle-8: 8deg;
+  --p-angle-20: 20deg;
+  --p-offset-24: 24%;
+  --p-offset-32: 32%;
+  --p-offset-48: 48%;
+  --p-scale-110: 1.1;
+  --p-scale-120: 1.2;
+
+  /* z */
+  --p-z-0: 0;
+  --p-z-1: 1;
+  --p-z-2: 2;
+  --p-z-100: 100;
+  --p-z-200: 200;
+  --p-z-300: 300;
+  --p-z-400: 400;
+  --p-z-500: 500;
+  --p-z-600: 600;
+  --p-z-700: 700;
+
+  /* size (controls, icons) */
+  --p-size-ctl-24: 1.5rem;
+  --p-size-ctl-32: 2rem;
+  --p-size-ctl-40: 2.5rem;
+  --p-size-ctl-48: 3rem;
+  --p-size-ctl-56: 3.5rem;
+  --p-size-ctl-80: 5rem;
+  --p-size-icon-16: 1rem;
+  --p-size-icon-20: 1.25rem;
+  --p-size-icon-24: 1.5rem;
+  --p-size-icon-32: 2rem;
+  --p-size-icon-40: 2.5rem;
+  --p-width-72: 4.5rem;
+  --p-width-216: 13.5rem;
+  --p-width-256: 16rem;
+  --p-width-336: 21rem;
+  --p-width-352: 22rem;
+  --p-width-384: 24rem;
+  --p-width-360: 22.5rem;
+  --p-width-480: 30rem;
+  --p-width-768: 48rem;
+  --p-width-1024: 64rem;
+  --p-width-1280: 80rem;
+
+  /* ---------------------------------------------------------------------
+     2 · SEMANTIC
+     --------------------------------------------------------------------- */
+
+  /* colour · surfaces (tonal elevation) */
+  --color-bg-page: var(--p-neutral-0);
+  --color-surface-sunken: var(--p-neutral-100);
+  --color-surface-sunken-strong: var(--p-neutral-200);
+  --color-surface-raised: var(--p-neutral-0);
+  --color-surface-inverse: var(--p-neutral-900);
+  --color-surface-inverse-raised: var(--p-neutral-800);
+  --color-surface-accent: var(--p-lime-300);
+  --color-surface-glass: var(--p-white-a12);
+  --color-overlay-scrim: var(--p-black-a50);
+  --color-overlay-scrim-soft: var(--p-black-a24);
+
+  /* colour · text */
+  --color-text-primary: var(--p-neutral-900);
+  --color-text-secondary: var(--p-neutral-600);
+  --color-text-tertiary: var(--p-neutral-500);
+  --color-text-disabled: var(--p-neutral-400);
+  --color-text-inverse: var(--p-neutral-0);
+  --color-text-inverse-secondary: var(--p-neutral-300);
+  --color-text-inverse-tertiary: var(--p-neutral-400);
+  --color-text-on-accent: var(--p-neutral-900);
+  --color-text-accent-on-inverse: var(--p-lime-300);
+  --color-text-danger: var(--p-red-600);
+  --color-text-success: var(--p-green-700);
+
+  /* colour · border */
+  --color-border-subtle: var(--p-neutral-100);
+  --color-border-default: var(--p-neutral-200);
+  --color-border-strong: var(--p-neutral-500);
+  --color-border-inverse: var(--p-white-a12);
+  --color-border-focus: var(--p-neutral-1000);
+
+  /* colour · action */
+  --color-action-primary: var(--p-lime-300);
+  --color-action-primary-pressed: var(--p-lime-400);
+  --color-action-inverse: var(--p-neutral-900);
+  --color-action-inverse-hover: var(--p-neutral-800);
+  --color-action-neutral: var(--p-neutral-0);
+  --color-action-neutral-hover: var(--p-neutral-200);
+  --color-action-ghost: var(--p-ink-alpha-25);
+
+  /* colour · status */
+  --color-danger-solid: var(--p-red-600);
+  --color-danger-strong: var(--p-red-700);
+  --color-danger-subtle: var(--p-red-50);
+  --color-success-solid: var(--p-green-700);
+  --color-success-subtle: var(--p-green-100);
+  --color-warning-solid: var(--p-yellow-800);
+  --color-warning-subtle: var(--p-yellow-100);
+  --color-info-solid: var(--p-blue-700);
+  --color-info-subtle: var(--p-blue-100);
+  --color-text-warning: var(--p-yellow-800);
+  --color-text-info: var(--p-blue-700);
+  --color-focus-ring: var(--p-indigo-500);
+
+  /* space · inset / stack / inline / layout */
+  --space-inset-xs: var(--p-space-1);
+  --space-inset-sm: var(--p-space-2);
+  --space-inset-md: var(--p-space-3);
+  --space-inset-lg: var(--p-space-5);
+  --space-inset-2lg: var(--p-space-6);
+  --space-inset-xl: clamp(var(--p-space-5), 0.0781rem + 3.9063vw, var(--p-space-10)); /* 20 → 40 */
+  --space-stack-2xs: var(--p-space-0_5);
+  --space-stack-xs: var(--p-space-1);
+  --space-stack-sm: var(--p-space-2);
+  --space-stack-md: var(--p-space-3);
+  --space-stack-lg: var(--p-space-4);
+  --space-stack-xl: var(--p-space-5);
+  --space-stack-2xl: var(--p-space-8);
+  --space-stack-3xl: var(--p-space-12);
+  --space-inline-xs: var(--p-space-1);
+  --space-inline-sm: var(--p-space-2);
+  --space-inline-md: var(--p-space-3);
+  --space-inline-lg: var(--p-space-4);
+  --space-inline-xl: var(--p-space-6);
+  --space-section-md: clamp(var(--p-space-12), 2.0625rem + 3.125vw, var(--p-space-16)); /* 48 → 64 */
+  --space-section-lg: clamp(var(--p-space-16), 3.0625rem + 3.125vw, var(--p-space-20)); /* 64 → 80 */
+  --space-gutter: clamp(var(--p-space-4), -1.1094rem + 7.0313vw, var(--p-space-13));   /* 16 → 52 */
+  --space-pill-sm: var(--p-space-4); /* pill padding-x = height / 2 */
+  --space-pill-md: var(--p-space-5);
+  --space-pill-lg: var(--p-space-6);
+  --space-frame: var(--p-space-3);
+  --space-grid-tight: var(--p-space-3);
+  --space-grid-default: var(--p-space-6);
+  --space-marquee-gap: var(--p-space-20); /* template 72 → 80 */
+  --space-hero-top: var(--p-space-32);   /* clears the navbar: 128 */
+
+  /* type · families and weights */
+  --font-family-body: var(--p-font-sans);
+  --font-family-label: var(--p-font-mono);
+  --font-weight-regular: var(--p-weight-400);
+  --font-weight-medium: var(--p-weight-500);
+  --font-weight-semibold: var(--p-weight-600);
+
+  /* type · presets (size / leading / tracking) */
+  --text-display-size: var(--p-size-40-72);
+  --text-h1-size: var(--p-size-44-60);
+  --text-h2-size: var(--p-size-32-48);
+  --text-h3-size: var(--p-size-28-40);
+  --text-h4-size: var(--p-size-28-36);
+  --text-h5-size: var(--p-size-24-32);
+  --text-h6-size: var(--p-size-20-24);
+  --text-heading-leading: var(--p-leading-tight);
+  --text-subheading-leading: var(--p-leading-snug);
+  --text-heading-lg-tracking: var(--p-tracking-n6);
+  --text-heading-sm-tracking: var(--p-tracking-n4);
+  --text-body-lg-size: var(--p-size-20);
+  --text-body-lg-leading: var(--p-leading-32);
+  --text-body-md-size: var(--p-size-16);
+  --text-body-md-leading: var(--p-leading-24);
+  --text-body-sm-size: var(--p-size-14);
+  --text-body-sm-leading: var(--p-leading-20);
+  --text-body-tracking: var(--p-tracking-n2);
+  --text-caption-size: var(--p-size-12);
+  --text-caption-leading: var(--p-leading-18);
+  --text-caption-tracking: var(--p-tracking-0);
+  --text-label-size: var(--p-size-16);
+  --text-label-leading: var(--p-leading-24);
+  --text-label-sm-size: var(--p-size-14);
+  --text-label-sm-leading: var(--p-leading-20);
+  --text-label-tracking: var(--p-tracking-p12);
+  --measure-heading: 20ch;
+  --measure-lead: 45ch;
+  --measure-body: 60ch;
+
+  /* size */
+  --size-control-xs: var(--p-size-ctl-24);
+  --size-control-sm: var(--p-size-ctl-32);
+  --size-control-md: var(--p-size-ctl-40);
+  --size-control-lg: var(--p-size-ctl-48);
+  --size-control-xl: var(--p-size-ctl-56);
+  --size-touch-min: var(--p-space-11);
+  --size-icon-sm: var(--p-size-icon-16);
+  --size-icon-md: var(--p-size-icon-20);
+  --size-icon-lg: var(--p-size-icon-24);
+  --size-logo: var(--p-space-7);          /* logo height in navbar and footer: 28 */
+  --size-icon-xl: var(--p-size-icon-32);
+  --size-icon-2xl: var(--p-size-icon-40);
+  --size-panel-sm: var(--p-width-256);
+  --size-panel-md: var(--p-width-360);
+  --size-panel-lg: var(--p-width-480);
+  --size-mega-max: calc(var(--p-width-336) * 2);   /* tallest a poster card grows: 672 */
+  --size-job-card: calc(var(--p-width-336) - var(--p-space-4));   /* a role card in the moving rows: 320 */
+  --star-size: var(--p-space-3);   /* a star in the role constellation: 12 */
+  --size-container-prose: var(--p-width-768);
+  --size-container-default: var(--p-width-1024);
+  --size-container-wide: var(--p-width-1280);
+
+  /* radius */
+  --radius-control: var(--p-radius-full);
+  --radius-element: var(--p-radius-12);
+  --radius-container: clamp(var(--p-radius-16), 0.5313rem + 1.5625vw, var(--p-radius-24)); /* 16 → 24 */
+  --radius-menu: var(--p-radius-8);
+  --radius-nested-sm: var(--p-radius-4);
+  --radius-bar: var(--p-radius-2);
+
+  /* border */
+  --border-width-hairline: var(--p-border-1);
+  --border-width-ring: var(--p-border-2);
+  --border-width-frame: var(--p-border-4);
+
+  /* elevation */
+  --shadow-none: none;
+  --shadow-sm: var(--p-shadow-a);
+  --shadow-md: var(--p-shadow-a), var(--p-shadow-b);
+  --shadow-lg: var(--p-shadow-a), var(--p-shadow-b), var(--p-shadow-c);
+  --blur-scrim: var(--p-blur-20);
+  --blur-glass: var(--p-blur-40);
+
+  /* opacity */
+  --opacity-rest: var(--p-opacity-80);
+  --opacity-muted: var(--p-opacity-50);
+  --opacity-full: var(--p-opacity-100);
+
+  /* motion */
+  --duration-fast: var(--p-duration-200);
+  --duration-base: var(--p-duration-300);
+  --duration-slow: var(--p-duration-500);
+  --duration-slower: var(--p-duration-700);
+  --duration-reveal: var(--p-duration-1000); /* scroll reveals: 249 scripted targets */
+  --duration-hero: var(--p-duration-1500);   /* hero image settle on load */
+  --duration-count: var(--p-duration-2000);  /* number counters */
+  --duration-loop: var(--p-duration-20s);    /* marquee, one track */
+  --stagger-step: var(--p-duration-100);     /* delay between siblings */
+  --stagger-total: var(--p-duration-500);    /* budget for a whole group */
+  --ease-enter: var(--p-ease-out-quart);
+  --ease-emphasis: var(--p-ease-out-expo);
+  --ease-soft: var(--p-ease-out-quad);
+  --ease-move: var(--p-ease-in-out);
+  --ease-exit: var(--p-ease-in-quad);
+  --ease-linear: var(--p-ease-linear);
+  --ease-spring: var(--p-ease-back-out);
+  --scale-press: var(--p-scale-press);
+  --scale-hover-media: var(--p-scale-110);   /* card image on hover */
+  --reveal-distance-sm: var(--p-space-4);    /* text rises 16 */
+  --reveal-distance-md: var(--p-space-8);    /* blocks rise 32 */
+  --reveal-distance-lg: var(--p-space-20);   /* side entrance 80 */
+  --reveal-scale-subtle: var(--p-scale-90);
+  --reveal-scale-strong: var(--p-scale-75);
+  --reveal-scale-settle: var(--p-scale-120);
+
+  /* Illustration cards (mini UI drawn at a 5px unit; decoration, see 06-components/illustration.md) */
+  --space-illus-1: var(--p-mini-1);            /*  5  padding, small gaps, frame width */
+  --space-illus-2: var(--p-mini-2);            /* 10  gaps between groups */
+  --space-illus-3: var(--p-mini-3);            /* 15 */
+  --space-illus-4: var(--p-mini-4);            /* 20  bar width, avatar, large gaps */
+  --space-illus-6: var(--p-mini-6);            /* 30  title to chart */
+  --text-illus-2xs-size: var(--p-size-6);      /* axis labels */
+  --text-illus-xs-size: var(--p-size-8);       /* captions, dates */
+  --text-illus-sm-size: var(--p-size-10);      /* prices */
+  --text-illus-md-size: var(--p-size-12);      /* labels, tags, names */
+  --text-illus-lg-size: var(--p-size-14);      /* card title */
+  --text-illus-xl-size: var(--p-size-16);      /* small statement */
+  --text-illus-2xl-size: var(--p-size-20);     /* amount, statement, chart title */
+  --text-illus-value-size: var(--p-size-32);   /* the big number */
+  --text-illus-leading: var(--p-leading-tight);
+  --text-illus-leading-loose: var(--p-leading-snug);
+  --text-illus-tracking: var(--p-tracking-n4);
+  --size-illus-card: var(--p-width-216);       /* front card width */
+  --size-illus-stage: var(--p-width-384);      /* most height the illustration reserves; the stage is square below this */
+  --size-illus-fit: var(--p-width-352);        /* width a card stack needs (front card + back-card overhang); narrower stages scale it down */
+  --size-illus-fit-lg: var(--p-width-384);     /* the same stack on a stage that is the card's whole width: sized so the tilted back card clears the frame on every side */
+  --size-illus-orbit: var(--p-width-72);       /* orbit unit: centre tile; rings are 3, 4 and 5 units wide */
+  --radius-illus-card: var(--p-radius-16);
+  --radius-illus-inner: var(--p-radius-12);
+  --radius-illus-row: var(--p-radius-8);
+  --radius-illus-bar: var(--p-radius-4);
+  --radius-illus-tile: var(--p-radius-24);
+  --angle-illus-sm: var(--p-angle-6);          /* back card on the left */
+  --angle-illus-md: var(--p-angle-8);          /* tilted front card */
+  --angle-illus-lg: var(--p-angle-20);         /* back card on the right */
+  --offset-illus-y: var(--p-offset-24);        /* how far a back card rises above the front card */
+  --offset-illus-x-right: var(--p-offset-32);
+  --offset-illus-x: var(--p-offset-48);
+  --color-illus-highlight: var(--p-blue-400);  /* progress fill, active bar */
+  --color-illus-ghost: var(--p-neutral-300);   /* the “/ $10,000” part of an amount */
+  --color-illus-tile-end: var(--p-neutral-600);
+  --duration-orbit: var(--p-duration-60s);     /* one revolution of the slowest pill */
+
+  /* focus */
+  --focus-ring-width: var(--p-border-2);
+  --focus-ring-offset: var(--p-border-2);
+
+  /* z */
+  --z-base: var(--p-z-0);
+  --z-raised: var(--p-z-1);
+  --z-content: var(--p-z-2);
+  --z-dropdown: var(--p-z-100);
+  --z-sticky: var(--p-z-200);
+  --z-overlay: var(--p-z-300);
+  --z-modal: var(--p-z-400);
+  --z-popover: var(--p-z-500);
+  --z-toast: var(--p-z-600);
+  --z-tooltip: var(--p-z-700);
+
+  /* ---------------------------------------------------------------------
+     3 · COMPONENT
+     --------------------------------------------------------------------- */
+
+  /* button · height = leading + 2 × padding-y ; pill padding-x = height / 2 */
+  --button-sm-height: var(--size-control-sm);
+  --button-sm-padding-x: var(--space-pill-sm);
+  --button-md-height: var(--size-control-md);
+  --button-md-padding-x: var(--space-pill-md);
+  --button-lg-height: var(--size-control-lg);
+  --button-lg-padding-x: var(--space-pill-lg);
+  --button-gap: var(--space-inline-sm);
+  --button-radius: var(--radius-control);
+
+  /* arrow button · disc = height − 2 × inset */
+  --arrow-button-height: var(--size-control-lg);
+  --arrow-button-inset: var(--space-inset-xs);
+  --arrow-button-disc: var(--size-control-md);
+  --arrow-button-label-inset: var(--space-inline-lg);
+  --arrow-button-gap: var(--space-inline-md);
+
+  /* field · rectangle padding-x = 1.5 × padding-y, min 12 */
+  --field-md-height: var(--size-control-md);
+  --field-md-padding-x: var(--space-inset-md);
+  --field-lg-height: var(--size-control-lg);
+  --field-lg-padding-x: var(--space-inset-lg);
+  --field-xl-height: var(--size-control-xl);
+  --field-xl-padding-x: var(--space-inset-2lg);
+  --field-radius: var(--radius-element);
+  --field-gap: var(--space-stack-md);
+  --field-bg: var(--color-surface-raised);
+  --field-textarea-min-height: calc(var(--size-control-xl) * 3 + var(--space-stack-2xl)); /* 200 */
+
+  /* choice controls */
+  --choice-size: var(--size-icon-md);
+  --choice-gap: var(--space-inline-sm);
+  --switch-width: var(--size-control-md);
+  --switch-height: var(--size-control-xs);
+  --switch-thumb: var(--size-icon-md);
+
+  /* card and shell · inner radius = max(outer − padding, floor) */
+  --card-padding: var(--space-inset-lg);
+  --card-gap: var(--space-stack-xl);
+  --card-radius: var(--radius-container);
+  --card-nested-radius: var(--radius-element);
+  --shell-padding: var(--space-inset-md);
+  --shell-gap: var(--space-inset-md);
+  --shell-radius: var(--radius-container);
+
+  /* small things */
+  --badge-height: var(--size-control-xs);
+  --badge-padding-x: var(--space-inset-md); /* pill: height / 2 */
+  --chip-height: var(--size-control-sm);
+  --chip-padding-x: var(--space-pill-sm);
+  --avatar-size: var(--size-control-md);
+  --avatar-ring: var(--border-width-ring);
+  --avatar-overlap: calc(var(--space-inline-md) * -1);
+  --icon-box-size: var(--size-control-md);
+  --icon-box-radius: var(--radius-element);
+  --tag-gap: var(--space-inline-md);
+  --tag-bullet: var(--space-inset-xs);
+  --menu-padding: var(--space-inset-sm);
+  --menu-item-height: var(--size-control-md);
+  --tooltip-padding-y: var(--space-inset-xs);
+  --tooltip-padding-x: var(--space-inset-sm);
+  --dialog-width: var(--size-panel-lg);
+  --dialog-padding: var(--space-inset-2lg);
+  --drawer-width: var(--size-panel-md);
+  --toast-width: var(--size-panel-md);
+  --table-cell-padding-y: var(--space-inset-md);
+  --table-cell-padding-x: var(--space-inline-lg);
+  --progress-height: var(--space-stack-sm);
+  --navbar-height: calc(var(--size-control-lg) + 2 * var(--space-inset-md));
+  --sidebar-width: var(--size-panel-sm);
+}
