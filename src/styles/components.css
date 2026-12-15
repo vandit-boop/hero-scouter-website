@@ -1503,3 +1503,13 @@ a.hs-card:focus-visible { outline: var(--focus-ring-width) solid var(--color-foc
   .hs-marquee--cards .hs-badge { height: calc(var(--badge-height) * 0.85); padding-inline: calc(var(--badge-padding-x) * 0.8); font-size: var(--text-caption-size); }
   .hs-jobs-loop { gap: 0; }
 }
+
+/* Testimonial initials: six colour pairs, given out in list order (src/components/testimonials.tsx).
+   Each text colour passes 4.5:1 on its background. */
+.hs-avatar[class*="hs-avatar--tone-"] { font-weight: var(--font-weight-semibold); letter-spacing: 0.02em; }
+.hs-quote figcaption .hs-avatar--tone-0, .hs-avatar--tone-0 { background: var(--p-lime-200); color: var(--p-lime-800); }
+.hs-quote figcaption .hs-avatar--tone-1, .hs-avatar--tone-1 { background: var(--p-blue-100); color: var(--p-blue-700); }
+.hs-quote figcaption .hs-avatar--tone-2, .hs-avatar--tone-2 { background: var(--p-red-100); color: var(--p-red-700); }
+.hs-quote figcaption .hs-avatar--tone-3, .hs-avatar--tone-3 { background: var(--p-green-100); color: var(--p-green-700); }
+.hs-quote figcaption .hs-avatar--tone-4, .hs-avatar--tone-4 { background: var(--p-yellow-100); color: var(--p-yellow-800); }
+.hs-quote figcaption .hs-avatar--tone-5, .hs-avatar--tone-5 { background: var(--p-neutral-800); color: var(--p-lime-300); }
