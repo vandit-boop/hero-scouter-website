@@ -1,36 +1,53 @@
 #!/usr/bin/env node
 /*
- * Refresh the open roles from the public roles API.
+ * Refresh the live roles from the "🌐 Live roles - Heroscouter website" Google Sheet.
  *
- *   npm run roles:refresh                  pull https://api.heroscouter.com/api/roles and rewrite src/data/
- *   npm run roles:refresh -- --from x.json use a saved copy of the API reply instead
+ *   npm run roles:refresh                  download the sheet tab and rewrite src/data/ if anything changed
+ *   npm run roles:refresh -- --from x.csv  use a saved CSV export of the tab instead
  *   npm run roles:refresh -- --dry-run     transform and report, write nothing
  *
- * Writes src/data/roles.json (cards for lists, the board and charts) and src/data/role-details.json (the role pages).
- * Port of tools/make_hs_pages.py from the static site, so the data keeps the same shape. Only text survives from the
- * API's HTML, so nothing from the source markup can reach the page. Rebuild (npm run build) after refreshing.
+ * A role goes on the site when its "Public Status" is Active (and "Show Publicly" is not FALSE, where the tab has it).
+ * Columns are found by their header name, so they can be moved around. The sheet must stay viewable by anyone with
+ * the link: the tab is read as a CSV export, with no Google key. ROLES_SHEET_ID and ROLES_SHEET_GID point it at
+ * another sheet or tab.
+ *
+ * Writes src/data/roles.json (cards for lists, the board, counts and charts) and src/data/role-details.json (the role
+ * pages), only when the roles changed. .github/workflows/refresh-roles.yml runs this twice a day and commits the
+ * result, and the push makes Vercel rebuild the site. Only text survives from the sheet's HTML, so nothing from the
+ * source markup can reach the page; rows with a bad id are skipped and bad links are dropped.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Parser } from "htmlparser2";
 
-const API = "https://api.heroscouter.com/api/roles";
+const SHEET_ID = process.env.ROLES_SHEET_ID || "15ZSo4_vMTkL2zy8wwwVvKHUPDfA4ql-AdFN10xk9r2U";
+const SHEET_GID = process.env.ROLES_SHEET_GID || "923613847"; // the "Website connection" tab
+const SHEET = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
+const SOURCE = "the Live roles Google Sheet";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "src", "data");
 const args = process.argv.slice(2);
 const DRY = args.includes("--dry-run");
 
-const KEEP = ["id", "title", "company", "industry", "fundingStage", "companySize", "companyWebsite", "companyLogoUrl", "status",
-  "workLocation", "location", "salaryMin", "salaryMax", "currency", "equityMin", "equityMax", "jobCategory", "employmentType", "yoe",
-  "positions", "interviewStages", "responsibilities", "responsibilitiesHtml", "requirements", "benefits"];
+/** Sheet header → the field name the transforms below use. The first column with a header wins. */
+const COLUMNS = {
+  "HS Role ID": "id", Title: "title", Company: "company", Industry: "industry", "Funding Stage": "fundingStage",
+  "Company Size": "companySize", "Company Website": "companyWebsite", "Company Logo URL": "companyLogoUrl",
+  "Public Status": "status", "Show Publicly": "showPublicly", "Work Location Type": "workLocation", Location: "location",
+  "Salary Min": "salaryMin", "Salary Max": "salaryMax", Currency: "currency", "Equity Min": "equityMin", "Equity Max": "equityMax",
+  "Job Category": "jobCategory", "Employment Type": "employmentType", YOE: "yoe", Positions: "positions",
+  "Interview Stages": "interviewStages", Responsibilities: "responsibilities", "Responsibilities HTML": "responsibilitiesHtml",
+  Requirements: "requirements", Benefits: "benefits",
+};
+const REQUIRED = ["HS Role ID", "Title", "Company", "Public Status"];
 const INDUSTRY = { "AI Tools": "AI", "AI Consulting": "AI", "B2B AI & SaaS": "AI", "Real-world AI": "AI", "Physical AI": "AI",
   FinTech: "Fintech", Fintech: "Fintech", Healthcare: "Healthcare", "Consumer Tech": "Consumer tech" };
 const INDUSTRY_LABEL = { FinTech: "Fintech", "AI Tools": "AI tools", "Consumer Tech": "Consumer tech", Govtech: "Govtech",
   "Supply Chain": "Supply chain", "Property Tech": "Property tech", "Tech for Tech": "Developer tools", "Legal Tech": "Legal tech" };
 const TEAM = { "Full-Stack": "Engineering", Backend: "Engineering", Frontend: "Engineering", Engineering: "Engineering",
   "FDE/Solutions": "Engineering", AI: "Engineering", "Machine Learning": "Engineering", "Research Engineering": "Engineering",
-  Research: "Engineering", "Account Executive": "Go-to-market", Sales: "Go-to-market", Marketing: "Go-to-market",
+  Research: "Engineering", Hardware: "Engineering", "Data Science": "Engineering", "Account Executive": "Go-to-market", Sales: "Go-to-market", Marketing: "Go-to-market",
   "Customer Success": "Go-to-market", Operations: "Operations", Legal: "Operations", Design: "Product & design",
   "Product Management": "Product & design" };
 const COUNTRY = { US: "United States", IN: "India", BR: "Brazil" };
@@ -135,29 +152,104 @@ function blocks(markup, fallback) {
 
 const pipes = (text) => String(text ?? "").split("|").map((x) => x.trim()).filter(Boolean);
 /** Only http(s) links reach the page. */
-const httpUrl = (u) => (/^https?:\/\//i.test(String(u ?? "").trim()) ? String(u).trim() : "");
+const httpUrl = (u) => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u ?? "").trim()) ? String(u).trim() : "");
+/** Logos load inside the page, so they must be https. */
+const httpsUrl = (u) => (/^https:\/\//i.test(httpUrl(u)) ? httpUrl(u) : "");
+
+/** RFC 4180 CSV: quoted fields may hold commas, quotes ("") and line breaks. */
+function parseCsv(text) {
+  const rows = [];
+  let row = [], field = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") {
+      row.push(field);
+      field = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+    } else field += ch;
+  }
+  if (field || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+}
 
 async function load() {
   const from = args.includes("--from") ? args[args.indexOf("--from") + 1] : null;
-  if (from) return { raw: JSON.parse(fs.readFileSync(from, "utf8")), source: API };
-  const res = await fetch(API, { headers: { "User-Agent": "heroscouter-site-build" }, signal: AbortSignal.timeout(60000) });
-  if (!res.ok) throw new Error(`${API} answered ${res.status}`);
-  return { raw: await res.json(), source: API };
+  if (from) return fs.readFileSync(from, "utf8");
+  const res = await fetch(SHEET, { headers: { "User-Agent": "heroscouter-site-build" }, redirect: "follow", signal: AbortSignal.timeout(60000) });
+  const type = res.headers.get("content-type") || "";
+  // A sheet that is no longer shared answers with a Google sign-in page, not an error code.
+  if (!res.ok || !type.includes("text/csv")) throw new Error(`The roles sheet answered ${res.status} ${type}. Is it still viewable by anyone with the link?`);
+  return await res.text();
 }
 
-const { raw, source } = await load();
-const list = Array.isArray(raw) ? raw : raw.data ?? raw.roles ?? [];
-const active = list.filter((r) => r.status === "Active").map((r) => Object.fromEntries(KEEP.map((k) => [k, r[k] ?? null])));
+const [header, ...body] = parseCsv((await load()).replace(/^\uFEFF/, ""));
+const at = {};
+header.forEach((h, i) => {
+  const key = COLUMNS[h.trim()];
+  if (key && !(key in at)) at[key] = i;
+});
+const missing = REQUIRED.filter((h) => !(COLUMNS[h] in at));
+if (missing.length) {
+  console.error(`The roles sheet has no ${missing.join(", ")} column. Nothing written.`);
+  process.exit(1);
+}
+const num = (v) => {
+  const n = Number(String(v ?? "").replace(/[^\d.]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+const rows = body.map((cells) => Object.fromEntries(Object.entries(at).map(([k, i]) => [k, (cells[i] ?? "").trim()])));
+const active = rows.filter((r) => r.status.toLowerCase() === "active" && (r.showPublicly ?? "").toUpperCase() !== "FALSE");
+
 const cards = [];
 const details = {};
+const seen = new Set();
 for (const r of active) {
+  const id = r.id.toUpperCase();
   const title = cleanTitle(r.title);
+  if (!/^HS-\d+$/.test(id)) {
+    console.warn(`skipped a row with role id ${JSON.stringify(r.id)} (${title}): ids look like HS-123`);
+    continue;
+  }
+  if (seen.has(id)) {
+    console.warn(`skipped a second row for ${id}`);
+    continue;
+  }
+  if (!title || !r.company) {
+    console.warn(`skipped ${id}: no title or company`);
+    continue;
+  }
   if (/\btester job\b/i.test(title)) continue; // a test record in the live data
+  seen.add(id);
+  r.salaryMin = num(r.salaryMin);
+  r.salaryMax = num(r.salaryMax);
+  r.equityMin = num(r.equityMin);
+  r.equityMax = num(r.equityMax);
+  r.positions = num(r.positions);
+  // "600" for $600k: nobody hires at under 1,000 a month or a year, so small figures are shorthand for thousands.
+  if (r.currency !== "₹" && Math.max(r.salaryMin || 0, r.salaryMax || 0) < 1000) {
+    if (r.salaryMin) r.salaryMin *= 1000;
+    if (r.salaryMax) r.salaryMax *= 1000;
+  }
   const [s, su, ss] = money(r.salaryMin, r.salaryMax, r.currency || "$");
   const category = String(r.jobCategory ?? "").trim();
   const industry = String(r.industry ?? "").trim();
   const card = {
-    id: String(r.id), t: title, c: squash(r.company), l: httpUrl(r.companyLogoUrl),
+    id, t: title, c: squash(r.company), l: httpsUrl(r.companyLogoUrl),
     ind: INDUSTRY[industry] ?? "Other", il: INDUSTRY_LABEL[industry] ?? industry,
     g: TEAM[category] ?? "Operations", k: category, st: r.fundingStage || "", w: r.workLocation || "", p: place(r.location),
     s, su, ss, y: squash(String(r.yoe ?? "").replace("years", "Years")),
@@ -174,16 +266,27 @@ for (const r of active) {
   };
 }
 
-const today = new Date().toISOString().slice(0, 10);
-const head = `Written by scripts/refresh-roles.mjs from ${source} on ${today}. Do not edit by hand.`;
 const companies = new Set(cards.map((c) => c.c)).size;
-console.log(`${cards.length} open roles at ${companies} companies`);
+console.log(`${cards.length} live roles at ${companies} companies (${rows.length} rows in the sheet)`);
 if (!cards.length) {
-  console.error("No open roles in the reply; nothing written.");
+  // Most likely a broken sheet or a filter left on; keep what the site shows now.
+  console.error("No live roles in the sheet; nothing written.");
   process.exit(1);
 }
+const read = (f) => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(OUT, f), "utf8")).data;
+  } catch {
+    return null;
+  }
+};
+const same = JSON.stringify(read("roles.json")) === JSON.stringify(cards) && JSON.stringify(read("role-details.json")) === JSON.stringify(details);
+const today = new Date().toISOString().slice(0, 10);
+const head = `Written by scripts/refresh-roles.mjs from ${SOURCE} on ${today}. Do not edit by hand.`;
 if (DRY) {
-  console.log("dry run: nothing written. First card:", JSON.stringify(cards[0]).slice(0, 300));
+  console.log(`dry run: nothing written${same ? " (no changes)" : ""}. First card:`, JSON.stringify(cards[0]).slice(0, 300));
+} else if (same) {
+  console.log("No changes since the last refresh; nothing written.");
 } else {
   fs.writeFileSync(path.join(OUT, "roles.json"), JSON.stringify({ _source: head, data: cards }));
   fs.writeFileSync(path.join(OUT, "role-details.json"), JSON.stringify({ _source: head, data: details }));

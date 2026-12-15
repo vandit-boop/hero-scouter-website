@@ -1,0 +1,40 @@
+# Pulls the live roles from the "Live roles - Heroscouter website" Google Sheet twice a day (09:00 and 21:00 India time)
+# and commits them when they changed. The push makes Vercel rebuild the site, so the board, the role pages and every
+# count on the site follow the sheet. "Run workflow" on the Actions tab runs it straight away.
+name: Refresh roles from the sheet
+
+on:
+  schedule:
+    - cron: "30 3,15 * * *" # 03:30 and 15:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-roles
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run roles:refresh
+      - name: Commit the new roles
+        run: |
+          git add src/data/roles.json src/data/role-details.json
+          if git diff --cached --quiet; then
+            echo "Roles unchanged; nothing to publish."
+            exit 0
+          fi
+          # Committed as the repository owner: Vercel's Hobby plan only deploys commits by the project's owner.
+          git -c user.name="vandit-boop" -c user.email="366993573+vandit-boop@users.noreply.github.com" \
+            commit -m "Refresh roles from the sheet"
+          git push

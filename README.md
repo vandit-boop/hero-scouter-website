@@ -1,7 +1,7 @@
 # Hero Scouter website (Next.js)
 
 The full Hero Scouter site rebuilt in Next.js 16: the company home page, how it works, six "Hire for" pages, pricing,
-about, book a call, candidates, recruiters, the open-roles board with one page per role (89), the blog with its posts,
+about, book a call, candidates, recruiters, the roles board with one page per live role, the blog with its posts,
 privacy, terms and the 404 page. 120 pages, all prerendered as static HTML.
 
 It is a port of the static site in `../Hero Website Inspiration/hero-scouter-template/hero-scouter-site/`: same design
@@ -35,7 +35,7 @@ production is indexed.
 
 | To change | Edit |
 |---|---|
-| Open roles | `npm run roles:refresh` pulls the live roles API into `src/data/`, then rebuild/redeploy |
+| Roles and the counts on every page | Edit the **Live roles - Heroscouter website** Google Sheet ("Website connection" tab). A role is shown when its *Public Status* is `Active`. The site picks changes up at 09:00 and 21:00 India time; to publish sooner, open the repository's **Actions** tab → *Refresh roles from the sheet* → **Run workflow**. `npm run roles:refresh` does the same locally. The sheet must stay viewable by anyone with the link. |
 | A page's copy or sections | `src/app/<page>/page.tsx` (home is `src/app/page.tsx`) |
 | The six "Hire for" pages | copy in `src/lib/landings.tsx`, layout in `src/app/hire/[slug]/page.tsx` |
 | Blog posts | `src/data/posts.json` |

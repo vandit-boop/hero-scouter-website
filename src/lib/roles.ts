@@ -2,7 +2,7 @@ import "server-only";
 import rolesFile from "@/data/roles.json";
 import detailsFile from "@/data/role-details.json";
 
-/** One open role, as written by scripts/refresh-roles.mjs from the public roles API. Short keys keep the file small. */
+/** One live role, as written by scripts/refresh-roles.mjs from the Live roles Google Sheet. Short keys keep the file small. */
 export type Role = {
   id: string;
   /** title */ t: string;
@@ -38,7 +38,7 @@ export type RoleDetail = {
 export const ROLES: Role[] = rolesFile.data as Role[];
 export const DETAILS: Record<string, RoleDetail> = detailsFile.data as Record<string, RoleDetail>;
 
-// The role data comes from a third-party API snapshot. Fail the build rather than publish anything unexpected:
+// The role data comes from a Google Sheet snapshot. Fail the build rather than publish anything unexpected:
 // ids end up in URLs and redirect patterns, links end up in href and src.
 for (const r of ROLES) {
   if (!/^HS-\d+$/.test(r.id)) throw new Error(`roles.json: unexpected role id ${JSON.stringify(r.id)}`);
@@ -77,6 +77,7 @@ export const FAMILY: Record<string, string> = {
   "Account Executive": "Account executive", Sales: "Sales", "FDE/Solutions": "Forward deployed engineer",
   Marketing: "Marketing", "Machine Learning": "ML engineer", "Customer Success": "Customer success",
   Frontend: "Front-end engineer", Design: "Designer", "Research Engineering": "Research engineer", Research: "Researcher",
+  Hardware: "Hardware engineer", "Data Science": "Data scientist", "Product Management": "Product manager",
 };
 export const STAGES = ["Pre-seed", "Seed", "Series A", "Series B"];
 export const EARLY = new Set(["Pre-seed", "Seed", "Series A"]);
