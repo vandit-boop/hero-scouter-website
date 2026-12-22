@@ -46,6 +46,33 @@ production is indexed.
 | Photographs | `src/components/photo.tsx` (files in `src/assets/photos/`) |
 | Email, calendar link, site address | `src/lib/site.ts` and `.env` |
 
+## Founder shortlist pages (`/shortlist/…`)
+
+Campaign pages for links shared in communities ("Founders hiring FDEs in SF…"). Phone first.
+
+| Step | Where | What happens |
+|---|---|---|
+| 1. Land | `/shortlist/<slug>` | One-line promise, then masked profile cards straight away: score ring, badges, masked employers, highlights. Filter chips (All / Scouter Heroes / Can start soon). |
+| 2. Look closer | `/shortlist/<slug>/<id>` | The masked resume: who, the animated Hero Scouter confidence card (ring, four signals, what it rests on), the recruiter's note, experience with employers and school masked, practical facts, and what the call unlocks. |
+| 3. Always in reach | the dock, on both | Fixed bottom bar: the candidate or the founder's picks on the left, the one action on the right ("Meet them", "Meet these 2", "Meet #2041"). Picks are kept in the browser. |
+| 4. Ask | the form sheet | Two steps, two fields each (name, work email; company, two one-tap questions). Then the calendar. |
+| 5. Capture | `/api/lead`, kind `founder` | Checked, then appended to a Google Sheet: name, email, company, candidates asked for, timing, headcount, campaign, page, UTM tags. |
+
+- **Pages are generated:** `node --env-file=.env.local scripts/build-shortlists.mjs` reads the candidate sheet and `data/masked-profiles.json`
+  (one masked profile per submission id, written from the resume) and writes `src/data/shortlists.json`: every role in
+  every place with at least 3 candidates. Roles, metros, the minimum and how many each page shows are at the top of the
+  script. `SHORTLIST-PAGES.md` lists the pages. `src/data/shortlists.json` is sent to the browser, so it must never
+  contain a name, employer, school or LinkedIn URL.
+- **Scores are resume-based.** Nobody on these pages has been interviewed, and the pages say so. Do not add interview,
+  availability or pay claims unless they are true for that candidate.
+- **Approval:** `APPROVED` in the script is `true`. Set it to `false` to put a preview notice on every page and keep the pages out of search.
+- **`sample: true`** shows a "sample profiles" notice and keeps the campaign out of search engines. Profile pages are
+  always `noindex`. Set it to `false` when the profiles are real.
+- **Google Sheet:** follow the steps at the top of `scripts/founder-leads-sheet.gs`, then set
+  `FOUNDER_SHEET_WEBHOOK_URL` and `FOUNDER_SHEET_SECRET`. Until then founder leads are only written to the server log.
+- **Tracking a post:** add `?utm_source=slack&utm_campaign=fde-sf` (any values) to the link; they are saved with the lead.
+- Code: pages in `src/app/shortlist/`, components in `src/components/shortlist/`, styles in `src/styles/shortlist.css`.
+
 ## How it is built, and why
 
 **Speed**

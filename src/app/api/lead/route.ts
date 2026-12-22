@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { SITE } from "@/lib/site";
 
 /*
- * Lead capture for the three forms (company, candidate, recruiter).
+ * Lead capture for the site's forms (company, candidate, recruiter) and the founder shortlist pages (founder).
  *
  * - With script, the form sends JSON here in the background and opens the calendar itself.
  * - Without script, the form posts here (urlencoded) and the visitor is sent on to the calendar (303).
@@ -18,6 +18,11 @@ const FIELDS: Record<string, Record<string, number>> = {
   company: { fullName: 120, companyName: 160, workEmail: 200, roles: 2000, website: 0 },
   candidate: { fullName: 120, email: 200, linkedin: 300, compensation: 120, currentRole: 300, lookingFor: 2000, role: 300, website: 0 },
   recruiter: { fullName: 120, email: 200, linkedin: 300, bandwidth: 60, experience: 60, specialism: 300, website: 0 },
+  // the /shortlist pages: who the founder is, which masked profiles they asked for, and where they came from
+  founder: {
+    fullName: 120, workEmail: 200, companyName: 160, timeline: 40, headcount: 20,
+    campaign: 80, candidates: 300, page: 200, utmSource: 80, utmMedium: 80, utmCampaign: 120, website: 0,
+  },
 };
 const MULTILINE = new Set(["roles", "lookingFor", "specialism"]);
 const MAX_BODY = 16 * 1024;
@@ -120,14 +125,18 @@ export async function POST(req: Request) {
   const email = data.workEmail || data.email;
   if (!data.fullName || !emailOk(email) || !linkedinOk(data.linkedin)) return reply(false, 422);
 
-  const hook = process.env.LEAD_WEBHOOK_URL;
+  // Founder leads go to the Google Sheet (FOUNDER_SHEET_WEBHOOK_URL, an Apps Script web app: scripts/founder-leads-sheet.gs)
+  // when it is set; everything else, and founder leads without it, go to LEAD_WEBHOOK_URL.
+  const sheet = kind === "founder" ? process.env.FOUNDER_SHEET_WEBHOOK_URL : undefined;
+  const hook = sheet || process.env.LEAD_WEBHOOK_URL;
   if (hook) {
-    const secret = process.env.LEAD_WEBHOOK_SECRET;
+    // Apps Script cannot read request headers, so the sheet gets its secret in the body instead.
+    const secret = sheet ? process.env.FOUNDER_SHEET_SECRET : process.env.LEAD_WEBHOOK_SECRET;
     try {
       const res = await fetch(hook, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(secret ? { Authorization: `Bearer ${secret}` } : {}) },
-        body: JSON.stringify({ kind, payload: data, source: "website" }),
+        headers: { "Content-Type": "application/json", ...(secret && !sheet ? { Authorization: `Bearer ${secret}` } : {}) },
+        body: JSON.stringify({ kind, payload: data, source: "website", ...(sheet && secret ? { secret } : {}) }),
         signal: AbortSignal.timeout(8000),
       });
       if (!res.ok) console.error(`[lead] webhook answered ${res.status} for a ${kind} lead`);
@@ -135,7 +144,7 @@ export async function POST(req: Request) {
       console.error(`[lead] webhook failed for a ${kind} lead:`, (err as Error).message);
     }
   } else {
-    console.warn(`[lead] LEAD_WEBHOOK_URL is not set; a ${kind} lead was received and not forwarded.`);
+    console.warn(`[lead] no webhook is set; a ${kind} lead was received and not forwarded.`);
   }
   return reply(true);
 }
