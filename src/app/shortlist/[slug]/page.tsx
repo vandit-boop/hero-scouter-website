@@ -113,6 +113,17 @@ export default async function ShortlistPage({ params }: Props) {
                   </label>
                 )}
               </fieldset>
+              <p className="sl-filter__note" aria-live="polite">
+                <span data-for="all">
+                  Showing all {n}, strongest first
+                </span>
+                <span data-for="hero">
+                  Showing the {heroes} Scouter {heroes === 1 ? "Hero" : "Heroes"}: the top of our list
+                </span>
+                <span data-for="fast">
+                  Showing {fast} of {n}: ex-founders and people with early-stage experience
+                </span>
+              </p>
             </div>
             <ul className="sl-list">
               {c.profiles.map((p, i) => (

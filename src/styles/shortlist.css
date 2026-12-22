@@ -32,6 +32,14 @@
 .sl-filter::-webkit-scrollbar { display: none; }
 .sl-filter .hs-segment { flex: none; white-space: nowrap; }
 @media (max-width: 26rem) { .sl-filter .hs-segment { padding-inline: var(--space-pill-sm); } }
+/* The system's selected segment is white on light grey, which is too quiet here: the strongest profiles are listed first,
+   so choosing "Heroes" leaves the top of the list unchanged and the tab has to show the choice on its own. */
+.sl-filter .hs-segment:has(input:checked) { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+.sl-filter__note { margin: 0; font-size: var(--text-body-sm-size); line-height: var(--text-body-sm-leading); color: var(--color-text-secondary); }
+.sl-filter__note span { display: none; }
+.sl-profiles:has(input[value="all"]:checked) .sl-filter__note [data-for="all"],
+.sl-profiles:has(input[value="hero"]:checked) .sl-filter__note [data-for="hero"],
+.sl-profiles:has(input[value="fast"]:checked) .sl-filter__note [data-for="fast"] { display: inline; }
 .sl-profiles:has(input[value="hero"]:checked) .sl-card:not([data-hero]),
 .sl-profiles:has(input[value="fast"]:checked) .sl-card:not([data-fast]) { display: none; }
 
